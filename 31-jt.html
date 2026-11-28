@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JOKE AND A HALF - Talking Flipbook (test)</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0b18;overflow:hidden;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;perspective:2200px}
+#book{--u:min(1vw,1.3333vh);position:relative;aspect-ratio:4/3;width:min(100vw,133.33vh);height:auto;max-height:100vh}
+.page{position:absolute;inset:0;transform-origin:left center;transition:transform .9s cubic-bezier(.45,.05,.25,1);backface-visibility:hidden;background-size:cover;background-position:center;box-shadow:0 0 30px #0008;overflow:hidden}
+.page.flipped{transform:rotateY(-180deg)}
+.page::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;background:linear-gradient(transparent,rgba(10,10,25,.82))}
+.txt{position:absolute;left:4%;right:20%;bottom:6%;z-index:2;text-align:center;color:#fff;font-weight:800;line-height:1.2;text-shadow:0 0 6px #000,0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
+.setup{font-size:calc(var(--u)*2.9)}
+.punch{font-size:calc(var(--u)*3.5);color:#ffe44d}
+.lab{font-size:clamp(9px,1.4vw,15px);color:#ffcc33;letter-spacing:.15em;margin:.6em 0 .2em}
+.who{position:absolute;left:3%;top:3%;z-index:2;background:#000a;color:#fff;border-radius:99px;padding:.3em .9em;font-size:clamp(10px,1.8vw,18px);font-weight:700}
+.qr{position:absolute;right:2.5%;bottom:3%;z-index:2;background:#fff;border-radius:6px;width:9%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;font:700 clamp(5px,.9vw,10px)/1.2 sans-serif;color:#1a2766}
+.mark{position:absolute;right:2%;top:2%;z-index:2;color:#fff;font:700 clamp(7px,1vw,12px) sans-serif;text-shadow:0 0 4px #000}
+.foot{position:absolute;left:2%;bottom:1.5%;z-index:2;color:#fff;font:700 clamp(6px,.9vw,11px) sans-serif;text-shadow:0 0 3px #000}
+.hint{position:absolute;right:3%;top:50%;z-index:3;color:#fff;background:#e8731ccc;border-radius:99px;padding:.4em 1em;font-weight:800;font-size:clamp(11px,2vw,20px);animation:p 1.4s infinite}
+@keyframes p{50%{transform:scale(1.1)}}
+#start{position:fixed;inset:0;z-index:10;background:#0b0b18f2;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+#start h1{margin:0;font-size:clamp(24px,6vw,52px);color:#ffb347}
+#start button{font:800 22px sans-serif;padding:14px 34px;border:0;border-radius:99px;background:#e8731c;color:#fff}
+#rot{display:none;color:#ffcc33;font-size:15px}
+@media (orientation:portrait){#rot{display:block}}
+#nav{position:fixed;left:0;right:0;top:4px;opacity:.7;transform:scale(.8);z-index:5;display:flex;justify-content:center;gap:10px}
+#nav button{background:#ffffff22;color:#fff;border:0;border-radius:99px;padding:6px 14px;font-weight:700}
+</style></head><body>
+<div id="start"><h1>JOKE AND A HALF</h1><div>Talking flipbook (test)</div><div id="rot">Turn your phone sideways for the best view</div><button id="go">Tap to open</button></div>
+<div id="stage"><div id="book"></div></div>
+<div id="nav"><button id="back">Back</button><button id="again">Replay sound</button></div>
+<script>
+const J=[
+ {img:'jt-p1.jpg',setup:'Why did Juju bring a ruler to bed?',punch:'To find out how long he slept!',sa:'jt-j1-setup.mp3',pa:'jt-j1-punch.mp3',who:'Juju'},
+ {img:'jt-p2.jpg',setup:'Captain Crunch lost his hat. Where did Mimi find it?',punch:'On his head. He had been looking everywhere else!',sa:'jt-j2-setup.mp3',pa:'jt-j2-punch.mp3',who:'Mimi'},
+ {img:'jt-p3.jpg',setup:"Why was the clock in Mr. Chickpea's shop so shy?",punch:'It kept hiding its hands!',sa:'jt-j3-setup.mp3',pa:'jt-j3-punch.mp3',who:'Mr. Chickpea'}];
+const pages=[];J.forEach(j=>{pages.push({...j,kind:'setup',a:j.sa});pages.push({...j,kind:'punch',a:j.pa});});
+const book=document.getElementById('book');let cur=0,audio=null;
+const foot='\u00a9 2026 MZ | Illustrations AI-assisted | Audio computer-narrated';
+pages.forEach((p,i)=>{const d=document.createElement('div');d.className='page';d.style.backgroundImage=`url(${p.img})`;d.style.zIndex=pages.length-i;
+ d.innerHTML=`<div class="who">${p.kind==='punch'?p.who+' says':'Narrator'}</div><div class="mark">[MZ logo]</div>
+ <div class="txt">${p.kind==='setup'?`<div class="setup">${p.setup}</div>`:`<div class="setup" style="opacity:.85">${p.setup}</div><div class="lab">PUNCHLINE</div><div class="punch">${p.punch}</div>`}</div>
+ ${p.kind==='setup'?'<div class="hint">Tap to turn \u25B6</div>':''}<div class="qr">QR<br>placeholder</div><div class="foot">${foot}</div>`;
+ book.appendChild(d);p.el=d;});
+function play(i){if(audio){audio.pause();}audio=new Audio(pages[i].a);audio.play().catch(()=>{});}
+function go(n){if(n<0||n>=pages.length+0)return;
+ if(n>cur){for(let i=cur;i<n;i++)pages[i].el.classList.add('flipped');}
+ else{for(let i=cur-1;i>=n;i--)pages[i].el.classList.remove('flipped');}
+ cur=n;play(cur);}
+book.addEventListener('click',e=>{if(cur<pages.length-1)go(cur+1);else go(0)});
+document.getElementById('back').onclick=()=>go(Math.max(0,cur-1));
+document.getElementById('again').onclick=()=>play(cur);
+document.getElementById('go').onclick=()=>{document.getElementById('start').style.display='none';play(0);};
+const q=new URLSearchParams(location.search).get('p');
+if(q!==null){document.getElementById('start').style.display='none';document.querySelectorAll('.page').forEach(e=>e.style.transition='none');const n=+q;for(let i=0;i<n;i++)pages[i].el.classList.add('flipped');cur=n;}
+</script></body></html>
