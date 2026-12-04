@@ -37,7 +37,7 @@ const J=[
  {img:'jt-p3.jpg',setup:"Why was the clock in Mr. Chickpea's shop so shy?",punch:'It kept hiding its hands!',sa:'jt-j3-setup.mp3',pa:'jt-j3-punch.mp3',who:'Mr. Chickpea'}];
 const pages=[];J.forEach(j=>{pages.push({...j,kind:'setup',a:j.sa});pages.push({...j,kind:'punch',a:j.pa});});
 const book=document.getElementById('book');let cur=0,audio=null;
-const foot='\u00a9 2026 MZ | Illustrations AI-assisted | Audio computer-narrated';
+const foot='\u00a9 2026 MZ | Audio computer-narrated';
 pages.forEach((p,i)=>{const d=document.createElement('div');d.className='page';d.style.backgroundImage=`url(${p.img})`;d.style.zIndex=pages.length-i;
  d.innerHTML=`<div class="who">${p.kind==='punch'?p.who+' says':'Narrator'}</div><div class="mark">[MZ logo]</div>
  <div class="txt">${p.kind==='setup'?`<div class="setup">${p.setup}</div>`:`<div class="setup" style="opacity:.85">${p.setup}</div><div class="lab">PUNCHLINE</div><div class="punch">${p.punch}</div>`}</div>
